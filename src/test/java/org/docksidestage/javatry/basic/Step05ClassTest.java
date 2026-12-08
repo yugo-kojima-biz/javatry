@@ -19,6 +19,7 @@ import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
 import org.docksidestage.bizfw.basic.buyticket.Ticket; // 勝手にimportしていいものと判断しました
 import org.docksidestage.bizfw.basic.buyticket.TicketBuyResult; // 勝手にimportしていいものと判断しました
+import org.docksidestage.bizfw.basic.buyticket.TicketType; // 勝手にimportしていいものと判断しました
 import org.docksidestage.unit.PlainTestCase;
 import java.time.LocalTime;
 
@@ -390,8 +391,8 @@ public class Step05ClassTest extends PlainTestCase {
         // 一方で、これがStringとかintとかだったら、メソッドでラップした方がベターって感じになるが...
         // enumなので間違いをあまり起こさないので、そこまでめくじら立てる必要もないとも言える。
         //
-        // TODO kojima それでは、今回はとりあえず "Ticket." をなくすだけやってみましょう by jflute (2026/11/24)
-        if (ticket.getTicketType() == Ticket.TicketType.TWO_DAY) { // 気持ち悪い...(小声)
+        // TODO done kojima それでは、今回はとりあえず "Ticket." をなくすだけやってみましょう by jflute (2026/11/24)
+        if (ticket.getTicketType() == TicketType.TWO_DAY) { // 気持ち悪い...(小声)
             log("two-day passport");
         } else {
             log("other");
@@ -491,6 +492,7 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_moreFix_yourSuperJavaDoc() {
         // your confirmation code here
         // #1on1: ここでは、JavaDocをエディター上で確認するためのコードを書くみたいな感じでOKです (2026/11/24)
+        // TODO パッケージ org.docksidestage.bizfw.basic.buyticketのページまではjavadocで問題状態にしました。あとは残りのbuyticket内のコメントやります。
         //  e.g. new TicketBooth().buyOneDayPassport(11);
     }
 

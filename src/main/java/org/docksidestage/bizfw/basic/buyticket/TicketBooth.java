@@ -15,10 +15,13 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
-// TODO kojima javadoc, author追加お願いします by jflute (2026/11/24)
+// TODO done kojima javadoc, author追加お願いします by jflute (2026/11/24)
 // (他も見直してみてください)
 /**
- * @author jflute
+ *  A booth that sells park passports. It issues tickets and manages inventory. <br>
+ *  (パーク用パスポートを販売する窓口です。チケットの発行と在庫数の管理を行います。)<br>
+ *
+ * @author yugo-kojima-biz
  */
 public class TicketBooth {
 
@@ -242,30 +245,59 @@ public class TicketBooth {
 //
 //    // *******:ここまで書き直します↓**********
 
-    // TODO kojima JavaDoc, 戻り値を追加したので、@returnを追加してみましょう by jflute (2026/11/24)
+    // TODO done kojima JavaDoc, 戻り値を追加したので、@returnを追加してみましょう by jflute (2026/11/24)
     /**
      * Buy one-day passport, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @return The purchase result containing the issued ticket nad change.
      * @throws TicketSoldOutException When ticket in booth is sold out.
      * @throws TicketShortMoneyException When the specified money is short for purchase.
      */
     public TicketBuyResult buyOneDayPassport(int handedMoney) {
-        return doBuyPassport(handedMoney, ONE_DAY_PRICE, 1, false, Ticket.TicketType.ONE_DAY); // doの文脈...内部処理だからという記憶...
+        return doBuyPassport(handedMoney, ONE_DAY_PRICE, 1, false, TicketType.ONE_DAY); // doの文脈...内部処理だからという記憶...
     }
-
+//    /** Almost same as the previous method. (前のメソッドの構成と同じ) */
+//    みたいにしようかと思いましたが...
+//    コード上は見づらい
+//    javadocはみやすい
+    /**
+     * Buy two-day passport, method for park guest.
+     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @return The purchase result containing the issued ticket nad change.
+     * @throws TicketSoldOutException When ticket in booth is sold out.
+     * @throws TicketShortMoneyException When the specified money is short for purchase.
+     */
     public TicketBuyResult buyTwoDayPassport(int handedMoney) {
-        return doBuyPassport(handedMoney, TWO_DAY_PRICE, 2, false, Ticket.TicketType.TWO_DAY); // doの文脈...内部処理だからという記憶...
+        return doBuyPassport(handedMoney, TWO_DAY_PRICE, 2, false, TicketType.TWO_DAY); // doの文脈...内部処理だからという記憶...
     }
-
+    /**
+     * Buy four-day passport, method for park guest.
+     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @return The purchase result containing the issued ticket nad change.
+     * @throws TicketSoldOutException When ticket in booth is sold out.
+     * @throws TicketShortMoneyException When the specified money is short for purchase.
+     */
     public TicketBuyResult buyFourDayPassport(int handedMoney) {
-        return doBuyPassport(handedMoney, FOUR_DAY_PRICE, 4, false, Ticket.TicketType.FOUR_DAY); // doの文脈...内部処理だからという記憶...
+        return doBuyPassport(handedMoney, FOUR_DAY_PRICE, 4, false, TicketType.FOUR_DAY); // doの文脈...内部処理だからという記憶...
     }
-
+    /**
+     * Buy four-day passport, method for park guest.
+     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @return The purchase result containing the issued ticket nad change.
+     * @throws TicketSoldOutException When ticket in booth is sold out.
+     * @throws TicketShortMoneyException When the specified money is short for purchase.
+     */
     public TicketBuyResult buyNightOnlyTwoDayPassport(int handedMoney) {
-        return doBuyPassport(handedMoney, NIGHT_ONLY_TWO_DAY_PRICE, 2, true, Ticket.TicketType.NIGHT_ONLY_TWO_DAY); // doの文脈...内部処理だからという記憶...
+        return doBuyPassport(handedMoney, NIGHT_ONLY_TWO_DAY_PRICE, 2, true, TicketType.NIGHT_ONLY_TWO_DAY); // doの文脈...内部処理だからという記憶...
     }
-
-    private TicketBuyResult doBuyPassport(int handedMoney, int price, int availableCount, boolean nightOnly, Ticket.TicketType type){ //内部処理→private!!!!!
+    /**
+     * Buy two-day passport that can only be used at night, method for park guest.
+     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @return The purchase result containing the issued ticket nad change.
+     * @throws TicketSoldOutException When ticket in booth is sold out.
+     * @throws TicketShortMoneyException When the specified money is short for purchase.
+     */
+    private TicketBuyResult doBuyPassport(int handedMoney, int price, int availableCount, boolean nightOnly, TicketType type){ //内部処理→private!!!!!
         // done kojima インデントが変なので直しましょう by jflute (2026/11/05)
         // $なんで気づかなかったんだろう、AIに任せてるから意識が薄れてるかも
         // 自動フォーマッターが導入されていれば同じく意識は薄れたりするかも
@@ -336,7 +368,7 @@ public class TicketBooth {
         return result;
     }
 
-    private TicketBuyResult createBuyResult(int handedMoney, int price, int availableCount, boolean nightOnly, Ticket.TicketType type) {
+    private TicketBuyResult createBuyResult(int handedMoney, int price, int availableCount, boolean nightOnly, TicketType type) {
         int change = calculateChange(handedMoney, price);
         Ticket ticket = issueTicket(price, availableCount, nightOnly, type);
         return new TicketBuyResult(ticket, change);
@@ -346,25 +378,33 @@ public class TicketBooth {
         return handedMoney - price;
     }
 
-    private Ticket issueTicket(int price, int availableCount, boolean nightOnly, Ticket.TicketType type) {
+    private Ticket issueTicket(int price, int availableCount, boolean nightOnly, TicketType type) {
         // #1on1: チケットの発行と在庫を減らしをもっと近しくする考え方をベースに一緒に実装 (2026/11/24)
         Ticket ticket = new Ticket(price, availableCount, nightOnly, type);
         --quantity;
         return ticket;
     }
 
-// TODO kojima まだインデントが変なところあり by jflute (2026/11/24)
+// TODO done kojima まだインデントが変なところあり by jflute (2026/11/24)
 //ここから↓
-        public static class TicketSoldOutException extends RuntimeException {
 
-            private static final long serialVersionUID = 1L;
+    /**
+     * An exception thrown when the guest's payment is less than the ticket price. <br>
+     * (支払額がチケットの価格に満たない場合に送出される例外。)
+     */
+    public static class TicketSoldOutException extends RuntimeException {
 
-            public TicketSoldOutException(String msg) {
-                super(msg);
-            }
+        private static final long serialVersionUID = 1L;
+
+        public TicketSoldOutException(String msg) {
+            super(msg);
         }
-
-        public static class TicketShortMoneyException extends RuntimeException {
+    }
+    /**
+     * An exception thrown when no tickets are left for sale. <br>
+     * (販売できるチケットが残っていない場合に送出される例外。)
+     */
+    public static class TicketShortMoneyException extends RuntimeException {
 // ここまで↑
         private static final long serialVersionUID = 1L;
 

@@ -16,8 +16,11 @@
 package org.docksidestage.bizfw.basic.buyticket;
 
 // #1on1: 時間が空いても、続きの作業をスムーズにできるようにするのもトレーニング (2026/10/19)
-// TODO kojima javadoc, author追加お願いします by jflute (2026/11/24)
+// TODO done kojima javadoc, author追加お願いします by jflute (2026/11/24)
 /**
+ * Represents a park ticket with displayed price, available counts to use, entry restrictions, and a type of it. <br>
+ * 入園用チケットを表していて、表示価格、有効な入場回数、入場条件、チケットの種類を持ちます。
+ *
  * @author jflute
  */
 public class Ticket {
@@ -80,10 +83,10 @@ public class Ticket {
     // そのとおり！試行錯誤で色々な道を辿ることでプロセスごと理解していくことになるのでGood。
     
     // ↓↓↓↓↓こっちにまとめる↓↓↓↓↓
-    public enum TicketType {
-        // TODO jflute 次回1on1にて、enum自体の仕組みのお話をする予定 (2026/11/24)
-       ONE_DAY, TWO_DAY, FOUR_DAY, NIGHT_ONLY_TWO_DAY
-    }
+//    public enum TicketType {
+//        // TODO jflute 次回1on1にて、enum自体の仕組みのお話をする予定 (2026/11/24)
+//       ONE_DAY, TWO_DAY, FOUR_DAY, NIGHT_ONLY_TWO_DAY
+//    }
     private final TicketType type;
 
     public Ticket(int displayPrice, int availableCount, boolean nightOnly, TicketType type) {
@@ -100,76 +103,76 @@ public class Ticket {
     // ===================================================================================
     //                                                                             In Park
     //                                                                             =======
-    public void doInPark() {
-        if (alreadyIn) {
-            throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
-        }
-        if (availableCount <= 1){
-            alreadyIn = true;
-        }
-        availableCount --;
-    }
+//    public void doInPark() {
+//        if (alreadyIn) {
+//            throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
+//        }
+//        if (availableCount <= 1){
+//            alreadyIn = true;
+//        }
+//        availableCount --;
+//    }
+//
+//    // TODO kojima 修行++: isNightを引数で受け取らず、現在夜かどうかはメソッド内で解決しましょう by jflute (2026/11/05)
+//    // isNightはisNightNowというニュアンス、現在夜かどうか？という判定。
+//    // これは、呼び出し側がつど指定する必要性が本来ないはず。
+//    // 現在夜かどうか？は使う人によって変わるものじゃない。
+//    // し、使う人が細工していいものではない。
+//    // って考えると、現在夜かどうか？は doInPark() の中で閉じて解決したいところ。
+//    // だけど、そうすると UnitTest で確認がしづらくなりますので、そこをどうにか。
+//    // (UnitTest の実行時間によらず、夜呼び出しと昼呼び出しの動作確認をできるようにしたい)
+//
+//    // done kojima どうせNightのときにしか使わないメソッド by jflute (2026/11/05)
+//    // Nightチケットで夜だったら入れて、昼だったら入れないを表現するメソッド。
+//    // doInParkNightOnly(isNight) という感じで夜チケット専用のメソッドって明示したほうがわかりやすいかも。
+//    public void doInParkNightOnly(boolean isNight) {
+//        // done kojima  || availableCount <= 0 は現状 "念のため" チェックになっている by jflute (2026/11/05)
+//        // 入れてもいいけどなくてもいい。doInPark()とdoInPark(isNight)で統一しましょう。
+//        // availableCountの判定を残すなら、コメントで「availableCountの判定は念のため」って欲しい。
+//        if (alreadyIn) {
+//            throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
+//        }
+//        if (nightOnly && !isNight) {
+//            throw new IllegalStateException("This ticket can only be used at night");
+//        }
+//        // done kojima doInPark()と結果は同じだけど処理の仕方が違うの不統一なので統一しましょう by jflute (2026/11/05)
+//        // TODO done kojima まだ判定のロジックが統一できていない by jflute (2026/11/24)
+//        if (availableCount <= 1){
+//            alreadyIn = true;
+//        }
+//        availableCount --;
+//    }
 
-    // TODO kojima 修行++: isNightを引数で受け取らず、現在夜かどうかはメソッド内で解決しましょう by jflute (2026/11/05)
-    // isNightはisNightNowというニュアンス、現在夜かどうか？という判定。
-    // これは、呼び出し側がつど指定する必要性が本来ないはず。
-    // 現在夜かどうか？は使う人によって変わるものじゃない。
-    // し、使う人が細工していいものではない。
-    // って考えると、現在夜かどうか？は doInPark() の中で閉じて解決したいところ。
-    // だけど、そうすると UnitTest で確認がしづらくなりますので、そこをどうにか。
-    // (UnitTest の実行時間によらず、夜呼び出しと昼呼び出しの動作確認をできるようにしたい)
-    
-    // done kojima どうせNightのときにしか使わないメソッド by jflute (2026/11/05)
-    // Nightチケットで夜だったら入れて、昼だったら入れないを表現するメソッド。
-    // doInParkNightOnly(isNight) という感じで夜チケット専用のメソッドって明示したほうがわかりやすいかも。
-    public void doInParkNightOnly(boolean isNight) {
-        // done kojima  || availableCount <= 0 は現状 "念のため" チェックになっている by jflute (2026/11/05)
-        // 入れてもいいけどなくてもいい。doInPark()とdoInPark(isNight)で統一しましょう。
-        // availableCountの判定を残すなら、コメントで「availableCountの判定は念のため」って欲しい。
-        if (alreadyIn) {
-            throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
-        }
-        if (nightOnly && !isNight) {
-            throw new IllegalStateException("This ticket can only be used at night");
-        }
-        // done kojima doInPark()と結果は同じだけど処理の仕方が違うの不統一なので統一しましょう by jflute (2026/11/05)
-        // TODO kojima まだ判定のロジックが統一できていない by jflute (2026/11/24)
-        if (availableCount == 1){
-            alreadyIn = true;
-        }
-        availableCount --;
-    }
-
-    // TODO kojima 以下の改良版を本線にしちゃってもOKです by jflute (2026/11/24)
+    // TODO done kojima 以下の改良版を本線にしちゃってもOKです by jflute (2026/11/24)
     // (上をコメントアウトして思い出に残して、以下を有効にする)
     // (改良版、メソッドで再利用されていて非常にわかりすいコードになってるし)
     // ===================以下もっと改良==========================
 
-//    public void doInPark() {
-//        checkEnableEnter();
-//        consumeOnVisit();
-//    }
-//
-//    public void doInParkNightOnly(boolean isNight) {
-//        checkEnableEnter();
-//        if (nightOnly && !isNight) {
-//            throw new IllegalStateException("This ticket can only be used at night");
-//        }
-//        consumeOnVisit();
-//    }
-//
-//    private void checkEnableEnter() {
-//        if (alreadyIn || availableCount <= 0) {
-//            throw new IllegalStateException("Already in park by this ticket: price= " + displayPrice);
-//        }
-//    }
-//
-//    private void consumeOnVisit() {
-//        availableCount --;
-//        if (availableCount == 0) {
-//            alreadyIn = true;
-//        }
-//    }
+    public void doInPark() {
+        checkEnableEnter();
+        consumeOnVisit();
+    }
+
+    public void doInParkNightOnly(boolean isNight) {
+        checkEnableEnter();
+        if (nightOnly && !isNight) {
+            throw new IllegalStateException("This ticket can only be used at night");
+        }
+        consumeOnVisit();
+    }
+
+    private void checkEnableEnter() {
+        if (alreadyIn || availableCount <= 0) {
+            throw new IllegalStateException("Already in park by this ticket: price= " + displayPrice);
+        }
+    }
+
+    private void consumeOnVisit() {
+        availableCount --;
+        if (availableCount == 0) {
+            alreadyIn = true;
+        }
+    }
 
     // ===================================================================================
     //                                                                            Accessor
