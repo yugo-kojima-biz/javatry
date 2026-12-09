@@ -15,7 +15,7 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
-// TODO done kojima javadoc, author追加お願いします by jflute (2026/11/24)
+// done kojima javadoc, author追加お願いします by jflute (2026/11/24)
 // (他も見直してみてください)
 /**
  *  A booth that sells park passports. It issues tickets and manages inventory. <br>
@@ -245,21 +245,28 @@ public class TicketBooth {
 //
 //    // *******:ここまで書き直します↓**********
 
-    // TODO done kojima JavaDoc, 戻り値を追加したので、@returnを追加してみましょう by jflute (2026/11/24)
+    // done kojima JavaDoc, 戻り値を追加したので、@returnを追加してみましょう by jflute (2026/11/24)
     /**
      * Buy one-day passport, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
-     * @return The purchase result containing the issued ticket nad change.
+     * @return The purchase result containing the issued ticket and change.
      * @throws TicketSoldOutException When ticket in booth is sold out.
      * @throws TicketShortMoneyException When the specified money is short for purchase.
      */
     public TicketBuyResult buyOneDayPassport(int handedMoney) {
+        // TODO kojima 修行++: OneDay関連のデータの登場回数をもうちょい減らしたい by jflute (2026/12/09)
+        // 今: ONE_DAY_PRICE, 1, false(nightOnly), TicketType.ONE_DAY の4つ
+        // これを1個か2個くらいにしたいところ。(やろうと思えば1個できる)
+        // 要はコピーして新しいチケット種別を作るときに修正箇所を減らしたい。
+        // (「PRICEの追加」と「TicketTypeの追加」と関連修正箇所も二つあるけど一つにしたい)
         return doBuyPassport(handedMoney, ONE_DAY_PRICE, 1, false, TicketType.ONE_DAY); // doの文脈...内部処理だからという記憶...
     }
 //    /** Almost same as the previous method. (前のメソッドの構成と同じ) */
 //    みたいにしようかと思いましたが...
 //    コード上は見づらい
 //    javadocはみやすい
+// #1on1: javatryのエクササイズのjavadocがあんまり良くない (2026/12/09)
+// 目線がたらい回しにされちゃうので、実際のコードではそれぞれで独立して書いたほうが良い。
     /**
      * Buy two-day passport, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
@@ -280,6 +287,7 @@ public class TicketBooth {
     public TicketBuyResult buyFourDayPassport(int handedMoney) {
         return doBuyPassport(handedMoney, FOUR_DAY_PRICE, 4, false, TicketType.FOUR_DAY); // doの文脈...内部処理だからという記憶...
     }
+    // TODO kojima javadoc, four-dayになっちゃってる by jflute (2026/12/09)
     /**
      * Buy four-day passport, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
@@ -290,6 +298,7 @@ public class TicketBooth {
     public TicketBuyResult buyNightOnlyTwoDayPassport(int handedMoney) {
         return doBuyPassport(handedMoney, NIGHT_ONLY_TWO_DAY_PRICE, 2, true, TicketType.NIGHT_ONLY_TWO_DAY); // doの文脈...内部処理だからという記憶...
     }
+    // TODO kojima javadoc, ここもちょっと変、引数も合ってない by jflute (2026/12/09)
     /**
      * Buy two-day passport that can only be used at night, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
@@ -385,7 +394,7 @@ public class TicketBooth {
         return ticket;
     }
 
-// TODO done kojima まだインデントが変なところあり by jflute (2026/11/24)
+// done kojima まだインデントが変なところあり by jflute (2026/11/24)
 //ここから↓
 
     /**

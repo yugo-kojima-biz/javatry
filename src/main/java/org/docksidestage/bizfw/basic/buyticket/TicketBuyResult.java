@@ -1,6 +1,6 @@
 package org.docksidestage.bizfw.basic.buyticket;
 
-// TODO done kojima javadoc, author追加お願いします by jflute (2026/11/24)
+// done kojima javadoc, author追加お願いします by jflute (2026/11/24)
 // ここは新しいクラスで概念もわかりにくいので、1行概要こめんとも入れておきましょう
 
 // #1on1: Resultという言葉、入れ物クラス感が強い (役所の青いトレー) (2026/10/19)
@@ -15,7 +15,7 @@ package org.docksidestage.bizfw.basic.buyticket;
 public final class TicketBuyResult {
 
     private final Ticket ticket;
-    // TODO done kojima このprice変数は使ってないので削除でOK (しかもpublic) by jflute (2026/11/24)
+    // done kojima このprice変数は使ってないので削除でOK (しかもpublic) by jflute (2026/11/24)
     private final int change;
 
     public TicketBuyResult(Ticket ticket, int change){
@@ -26,7 +26,13 @@ public final class TicketBuyResult {
         this.change = change;
     }
 
-    // TODO done kojima 括弧を統一 by jflute (2026/11/24)
+    // done kojima 括弧を統一 by jflute (2026/11/24)
+    // #1on1: $JavaDoc必須チェックは？できるか？ (2026/12/09)
+    // Mavenでもできるかもしれないけどちょっと知らない。
+    // Editor(IDE)の機能で、チェックするようにできる。
+    // publicメソッドだけ必須にするとかそういうのは時々ある。
+    // ただ、重要なメソッドなのか？そうでもないメソッドなのか？
+    // ここは自動で判別できないので、必須にするとそうでもないメソッドが面倒になりがち。
     public Ticket getTicket()
     {
         return ticket;

@@ -15,6 +15,55 @@
  */
 
 package org.docksidestage.bizfw.basic.buyticket;
+
+// done jflute 次回1on1にて、enum自体の仕組みのお話をする予定 (2026/11/24)
+// #1on1: enumって何を識別子にしているのか？どういう仕組なのか？ (2026/12/09)
+
+// int sea = 7; // $7 → Good
+// String land = "oneman"; // $アドレス → Good
+// TicketType piari = TicketType.ONE_DAY; // $たしかに...
+//  → 同じくアドレス、TicketTypeの(ONE_DAYの)インスタンスへのアドレス
+// enumにもインスタンスはある。
+//
+// ちょこっと昔話:
+// enumは2005年くらいから導入された。それまでenumなかった。
+// どうしてたんだろう？
+// $想像つかない、ID振るとか!?
+// 良い発想、何かしら種別を識別できれば良いので、intのIDでもいいかもしれない。
+/*
+public class TradTicketType {
+    public static final TradTicketType ONE_DAY = new TradTicketType();
+    public static final TradTicketType TWO_DAY = new TradTicketType();
+    ...
+    
+    private TradTicketType() { // ONE_DAYのインスタンスを絶対に一個にするため
+    }
+}
+
+if (ticket.getTicketType() == TradTicketType.ONE_DAY) {
+    // ↑enumと同じような使い方ができる
+    // enumの列挙は、自分自身を種別分だけnewして保持しているようなもの
+
+    // ↑Javaで "==" は、インスタンスの同一性を比較する (アドレスを比較する)
+    // (同質性ではない同一性)
+    // new String("mystic") と new String("mystic") は同質だけど同一ではない。
+    // new String("mystic").equals(new String("mystic")) → true
+    // new String("mystic") == new String("mystic") → false
+    // コンストラクターをprivateにすることで、別インスタンス同士で比較されることがなくなる。
+}
+ */
+// なので、enumは...
+// 「インスタンス限定型クラス」とも言える。
+// インスタンスの個数が固定化されている。
+// なので、インスタンスそのものが識別子になる。存在そのものが識別子。
+// (IDが要らない、あえて言うと、アドレスがIDになってる)
+//
+// enumは、特別だけど、そんなに特別じゃない。わりと普通のクラス。
+// enum的使い方のクラスを文法でレールを敷いて作りやすくした。
+// (少なくともJavaのenumの表現はそんな感じ)
+//
+// これが、今後の別のレビューにもつながってきます。
+
 /**
  * Represents the types of park tickets available for purchase. <br>
  * (販売するパークチケットの種類を表します。)

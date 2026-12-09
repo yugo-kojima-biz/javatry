@@ -23,6 +23,29 @@ import org.docksidestage.bizfw.basic.buyticket.TicketType; // 勝手にimportし
 import org.docksidestage.unit.PlainTestCase;
 import java.time.LocalTime;
 
+/* メンターの方からの貴重なコメントへのリンクを残しておく場所:
+(後で追えなくなるともったいないので、一覧で参照できるようにまとめておく)
+
+o 例外の話 (2026/11/25)
+https://github.com/dbflute-session/javatry/blob/36a80994465106b3db0e2bbcdf9152701c38305e/src/test/java/org/docksidestage/javatry/basic/Step05ClassTest.java#L87
+https://github.com/dbflute-session/javatry/commit/36a80994465106b3db0e2bbcdf9152701c38305e#commitcomment-211778615
+
+o コンストラクター、オーバーロードの話 (2026/11/24)
+https://github.com/dbflute-session/javatry/blob/6c80eadcfed354a8c38c208766793a80730cbc7d/src/main/java/org/docksidestage/bizfw/basic/buyticket/Ticket.java#L34-L49
+https://github.com/dbflute-session/javatry/commit/6c80eadcfed354a8c38c208766793a80730cbc7d#commitcomment-211553004
+
+o インスタンスヘンスの初期化 (2026/07/31)
+https://github.com/dbflute-session/javatry/blob/2f14ab95f40101c60a55ac078a571ce4a18fce5c/src/test/java/org/docksidestage/javatry/basic/Step01VariableTest.java#L223-L225
+https://github.com/dbflute-session/javatry/commit/2f14ab95f40101c60a55ac078a571ce4a18fce5c#commitcomment-194467850
+
+o step1のいろいろ (2026/07/14)
+https://github.com/dbflute-session/javatry/commit/cd3891e1c4f6c4506332a855e8cc12644a7c569f#r192619164
+
+_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+いつもコメント、ありがとうございます！ by kojima, jflute
+_/_/_/_/_/_/_/_/
+ */
+
 // 今回とっ散らかっています...
 
 /**
@@ -391,7 +414,7 @@ public class Step05ClassTest extends PlainTestCase {
         // 一方で、これがStringとかintとかだったら、メソッドでラップした方がベターって感じになるが...
         // enumなので間違いをあまり起こさないので、そこまでめくじら立てる必要もないとも言える。
         //
-        // TODO done kojima それでは、今回はとりあえず "Ticket." をなくすだけやってみましょう by jflute (2026/11/24)
+        // done kojima それでは、今回はとりあえず "Ticket." をなくすだけやってみましょう by jflute (2026/11/24)
         if (ticket.getTicketType() == TicketType.TWO_DAY) { // 気持ち悪い...(小声)
             log("two-day passport");
         } else {
@@ -492,8 +515,11 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_moreFix_yourSuperJavaDoc() {
         // your confirmation code here
         // #1on1: ここでは、JavaDocをエディター上で確認するためのコードを書くみたいな感じでOKです (2026/11/24)
-        // TODO パッケージ org.docksidestage.bizfw.basic.buyticketのページまではjavadocで問題状態にしました。あとは残りのbuyticket内のコメントやります。
+        // done パッケージ org.docksidestage.bizfw.basic.buyticketのページまではjavadocで問題ない状態にしました。あとは残りのbuyticket内のコメントやります。
         //  e.g. new TicketBooth().buyOneDayPassport(11);
+        // TODO kojima クラスjavadocだけでなく、主要のpublicメソッドのjavadocもお願いします by jflute (2026/12/09)
+        // e.g. doInPark(), doInParkNightOnly()
+        // (NightOnlyのチケットで間違えてdoInPark()呼んじゃったら？とか)
     }
 
     // ===================================================================================
@@ -506,6 +532,8 @@ public class Step05ClassTest extends PlainTestCase {
      * OneDay/TwoDay/...ごとに在庫を分ける仕様に変えてみましょう)
      */
     public void test_class_moreFix_zonedQuantity() {
+        // TODO kojima 修行++: このエクササイズ自体が修行みたいなもの by jflute (2026/12/09)
+        // これは他の修行が終わってから着手でOKです。
         // your confirmation code here
     }
 }
