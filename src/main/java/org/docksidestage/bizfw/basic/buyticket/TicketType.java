@@ -64,6 +64,21 @@ if (ticket.getTicketType() == TradTicketType.ONE_DAY) {
 //
 // これが、今後の別のレビューにもつながってきます。
 
+// 作業方針(小嶋)
+// idea:enumに値を持たせる
+// 書き始めて思ったこと：チケットの金額が直書きなのが気になる
+// → 定数宣言を書き込む or ( db / tsv 管理 )？
+// 前者は新たにファイルを作成する？→ ファイルがわざわざ増えるのもモヤモヤする
+// 認知負荷と丁寧さはトレードオフ？ → 機能の大きさのせいなだけ？
+// 後者はmap<なにか>みたいな感じで展開して値を使用する？
+//
+// イメージしやすい前者から実装
+// → そもそもこの書き方がナンセンスな可能性も否めない
+// TicketTypeがpriceを持たないのが読みづらい
+// 別々に管理したいというモチベがあれば分かれているのはいいのかもしれない
+// 値段は変わる水物だと思えばTicketTypeの名前そのものの意味合い(NIGHT_ONLY_TWO_DAY → 2日、夜限定、値段はわからない)から外れる値段を分けるのもまあ一理ある？
+// 在庫然りプロパティが増えていくとしたらいいのかもしれないという結論で一旦落ち着きました
+
 /**
  * Represents the types of park tickets available for purchase. <br>
  * (販売するパークチケットの種類を表します。)
@@ -71,5 +86,35 @@ if (ticket.getTicketType() == TradTicketType.ONE_DAY) {
  * @author yugo-kojima-biz
  */
 public enum TicketType {
-    ONE_DAY, TWO_DAY, FOUR_DAY, NIGHT_ONLY_TWO_DAY
+//    ONE_DAY, TWO_DAY, FOUR_DAY, NIGHT_ONLY_TWO_DAY
+    ONE_DAY(1,false),
+    TWO_DAY(2,false),
+    FOUR_DAY(4,false),
+    NIGHT_ONLY_TWO_DAY(2,true);
+
+    private final int availableCount;
+    private final boolean nightOnly;
+
+    /**
+     * Creates a ticket type with the specified usage.
+     *
+     * @param availableCount the number of park visits allowed by ticket.
+     * @param nightOnly {@code true} if the ticket can only be used at night
+     */
+    TicketType(int availableCount, boolean nightOnly) {
+        this.availableCount = availableCount;
+        this.nightOnly = nightOnly;
+    }
+    /**
+     * Returns the number of park visits allowed by ticket.
+     *
+     * @return the number of park visits allowed by ticket.
+     */
+    public int getAvailableCount() { return availableCount; };
+    /**
+     * Returns whether the ticket can only be used at the night.
+     *
+     * @return {@code true} if the ticket can only be used at night
+     */
+    public boolean isNightOnly() { return nightOnly; }
 }

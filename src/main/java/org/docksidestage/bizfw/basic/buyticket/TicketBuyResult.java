@@ -18,6 +18,14 @@ public final class TicketBuyResult {
     // done kojima このprice変数は使ってないので削除でOK (しかもpublic) by jflute (2026/11/24)
     private final int change;
 
+    /**
+     * Creates a result for a ticket purchase.
+     *
+     * @param ticket the ticket issued to the guest
+     * @param change the amount of change retuned to the guest
+     *
+     * @throws NullPointerException if {@code ticket} is {@code null}
+     */
     public TicketBuyResult(Ticket ticket, int change){
         if (ticket == null){
             throw new NullPointerException("ticket");
@@ -33,10 +41,20 @@ public final class TicketBuyResult {
     // publicメソッドだけ必須にするとかそういうのは時々ある。
     // ただ、重要なメソッドなのか？そうでもないメソッドなのか？
     // ここは自動で判別できないので、必須にするとそうでもないメソッドが面倒になりがち。
+    /**
+     * Returns the ticket issued in this purchase.
+     *
+     * @return the issued ticket.
+     */
     public Ticket getTicket()
     {
         return ticket;
     }
+    /**
+     * Returns the amount of change in this purchase.
+     *
+     * @return the change amount
+     */
     public int getChange()
     {
         return change;

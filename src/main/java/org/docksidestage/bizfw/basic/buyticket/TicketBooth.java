@@ -15,6 +15,9 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
+import java.time.Clock;
+import java.util.EnumMap;
+
 // done kojima javadoc, author追加お願いします by jflute (2026/11/24)
 // (他も見直してみてください)
 /**
@@ -29,21 +32,34 @@ public class TicketBooth {
     //                                                                          Definition
     //                                                                          ==========
     private static final int MAX_QUANTITY = 10;
-    private static final int ONE_DAY_PRICE = 7400; // when 2019/06/15
-    private static final int TWO_DAY_PRICE = 13200;
-    private static final int FOUR_DAY_PRICE = 22400;
-    private static final int NIGHT_ONLY_TWO_DAY_PRICE = 7400;
+//    private static final int ONE_DAY_PRICE = 7400; // when 2019/06/15
+//    private static final int TWO_DAY_PRICE = 13200;
+//    private static final int FOUR_DAY_PRICE = 22400;
+//    private static final int NIGHT_ONLY_TWO_DAY_PRICE = 7400;
     // ===================================================================================
     //                                                                           Attribute
     //                                                                           =========
-    private int quantity = MAX_QUANTITY;
+//    private int quantity = MAX_QUANTITY;
     private Integer salesProceeds; // null allowed: until first purchase
+    private final TicketPrices ticketPrices = new TicketPrices();
+    private final EnumMap<TicketType,Integer> quantityByType = new EnumMap<>(TicketType.class); // TicketTypeを"key"に空の在庫表？を作成する **"TicketType.class"** → クラスリテラル！！！
+    private final Clock clock;
 //    private Integer change;
 
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
     public TicketBooth() {
+        this(Clock.systemDefaultZone());
+    }
+
+    public TicketBooth(Clock clock) {
+        if (clock == null) // 引数をnullNにするとオーバーロードするコンストラクタはこっちを選ぶ？？
+            throw new NullPointerException("clock");
+        this.clock = clock;
+        for (TicketType type : TicketType.values()) {
+            quantityByType.put(type,MAX_QUANTITY);
+        }
     }
 
 
@@ -254,12 +270,12 @@ public class TicketBooth {
      * @throws TicketShortMoneyException When the specified money is short for purchase.
      */
     public TicketBuyResult buyOneDayPassport(int handedMoney) {
-        // TODO kojima 修行++: OneDay関連のデータの登場回数をもうちょい減らしたい by jflute (2026/12/09)
+        // TODO done kojima 修行++: OneDay関連のデータの登場回数をもうちょい減らしたい by jflute (2026/12/09)
         // 今: ONE_DAY_PRICE, 1, false(nightOnly), TicketType.ONE_DAY の4つ
         // これを1個か2個くらいにしたいところ。(やろうと思えば1個できる)
         // 要はコピーして新しいチケット種別を作るときに修正箇所を減らしたい。
         // (「PRICEの追加」と「TicketTypeの追加」と関連修正箇所も二つあるけど一つにしたい)
-        return doBuyPassport(handedMoney, ONE_DAY_PRICE, 1, false, TicketType.ONE_DAY); // doの文脈...内部処理だからという記憶...
+        return doBuyPassport(handedMoney, TicketType.ONE_DAY); // doの文脈...内部処理だからという記憶...
     }
 //    /** Almost same as the previous method. (前のメソッドの構成と同じ) */
 //    みたいにしようかと思いましたが...
@@ -275,7 +291,7 @@ public class TicketBooth {
      * @throws TicketShortMoneyException When the specified money is short for purchase.
      */
     public TicketBuyResult buyTwoDayPassport(int handedMoney) {
-        return doBuyPassport(handedMoney, TWO_DAY_PRICE, 2, false, TicketType.TWO_DAY); // doの文脈...内部処理だからという記憶...
+        return doBuyPassport(handedMoney, TicketType.TWO_DAY); // doの文脈...内部処理だからという記憶...
     }
     /**
      * Buy four-day passport, method for park guest.
@@ -285,20 +301,9 @@ public class TicketBooth {
      * @throws TicketShortMoneyException When the specified money is short for purchase.
      */
     public TicketBuyResult buyFourDayPassport(int handedMoney) {
-        return doBuyPassport(handedMoney, FOUR_DAY_PRICE, 4, false, TicketType.FOUR_DAY); // doの文脈...内部処理だからという記憶...
+        return doBuyPassport(handedMoney, TicketType.FOUR_DAY); // doの文脈...内部処理だからという記憶...
     }
-    // TODO kojima javadoc, four-dayになっちゃってる by jflute (2026/12/09)
-    /**
-     * Buy four-day passport, method for park guest.
-     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
-     * @return The purchase result containing the issued ticket nad change.
-     * @throws TicketSoldOutException When ticket in booth is sold out.
-     * @throws TicketShortMoneyException When the specified money is short for purchase.
-     */
-    public TicketBuyResult buyNightOnlyTwoDayPassport(int handedMoney) {
-        return doBuyPassport(handedMoney, NIGHT_ONLY_TWO_DAY_PRICE, 2, true, TicketType.NIGHT_ONLY_TWO_DAY); // doの文脈...内部処理だからという記憶...
-    }
-    // TODO kojima javadoc, ここもちょっと変、引数も合ってない by jflute (2026/12/09)
+    // TODO done kojima javadoc, four-dayになっちゃってる by jflute (2026/12/09)
     /**
      * Buy two-day passport that can only be used at night, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
@@ -306,14 +311,27 @@ public class TicketBooth {
      * @throws TicketSoldOutException When ticket in booth is sold out.
      * @throws TicketShortMoneyException When the specified money is short for purchase.
      */
-    private TicketBuyResult doBuyPassport(int handedMoney, int price, int availableCount, boolean nightOnly, TicketType type){ //内部処理→private!!!!!
+    public TicketBuyResult buyNightOnlyTwoDayPassport(int handedMoney) {
+        return doBuyPassport(handedMoney,TicketType.NIGHT_ONLY_TWO_DAY); // doの文脈...内部処理だからという記憶...
+    }
+    // TODO done kojima javadoc, ここもちょっと変、引数も合ってない by jflute (2026/12/09)
+    /**
+     * Buy two-day passport that can only be used at night, method for park guest.
+     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @param type the type of ticket to issue.
+     * @return The purchase result containing the issued ticket nad change.
+     * @throws TicketSoldOutException When ticket in booth is sold out.
+     * @throws TicketShortMoneyException When the specified money is short for purchase.
+     */
+    private TicketBuyResult doBuyPassport(int handedMoney, TicketType type){ //内部処理→private!!!!!
         // done kojima インデントが変なので直しましょう by jflute (2026/11/05)
         // $なんで気づかなかったんだろう、AIに任せてるから意識が薄れてるかも
         // 自動フォーマッターが導入されていれば同じく意識は薄れたりするかも
         // 書いてる時のコード意識と、読んでる時のコード意識ってちょっと違うもの。
         // 出来上がった直後に、数秒でも読んでる時のコード意識になって見直す。
         // gitの差分をパッと見るのも手。(jfluteの場合はすぐできるようにショートカット設定してる)
-        if (quantity <= 0) {
+        int price = ticketPrices.getPrice(type);
+        if (quantityByType.get(type) <= 0) {
             throw new TicketSoldOutException("Sold out");
         }
         if (handedMoney < price) {
@@ -370,27 +388,48 @@ public class TicketBooth {
         // $心が二つある(^^
         // $質問: createBuyResult()の中で --quantity できるか？
         // 文法的に可能。チケットの発行と在庫を減らしをもっと近しくするならそういう考え方もあり
-        TicketBuyResult result = createBuyResult(handedMoney, price, availableCount, nightOnly, type);
+        TicketBuyResult result = createBuyResult(handedMoney, price, type);
         // #1on1: createBuyResult() のチケット発行と同時にやることにした (2026/11/24)
         //--quantity;
 
         return result;
     }
 
-    private TicketBuyResult createBuyResult(int handedMoney, int price, int availableCount, boolean nightOnly, TicketType type) {
+    /**
+     * Buy passport of type specified.
+     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @param price The price of ticket to purchase.
+     * @param type the type of ticket to issue.
+     * @return The purchase result containing the issued ticket nad change.
+     */
+    private TicketBuyResult createBuyResult(int handedMoney, int price, TicketType type) {
         int change = calculateChange(handedMoney, price);
-        Ticket ticket = issueTicket(price, availableCount, nightOnly, type);
+        Ticket ticket = issueTicket(price, type);
         return new TicketBuyResult(ticket, change);
     }
 
+    /**
+     * Buy passport of type specified.
+     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @param price The price of ticket to purchase.
+     * @return The reminder of subtraction of handedMoney from price.
+     */
     private int calculateChange(int handedMoney, int price) {
         return handedMoney - price;
     }
 
-    private Ticket issueTicket(int price, int availableCount, boolean nightOnly, TicketType type) {
+    /**
+     * Specify passport to issue.
+     * @param price The price of ticket to purchase.
+     * @param type the type of ticket to issue.
+     * @return The specified ticket to issue.
+     */
+//    private Ticket issueTicket(int price, int availableCount, boolean nightOnly, TicketType type) {
+    private Ticket issueTicket(int price, TicketType type) {
         // #1on1: チケットの発行と在庫を減らしをもっと近しくする考え方をベースに一緒に実装 (2026/11/24)
-        Ticket ticket = new Ticket(price, availableCount, nightOnly, type);
-        --quantity;
+        Ticket ticket = new Ticket(price, type);
+//        --quantity;
+        quantityByType.put(type,quantityByType.get(type)-1);
         return ticket;
     }
 
@@ -425,10 +464,25 @@ public class TicketBooth {
     // ===================================================================================
     //                                                                            Accessor
     //                                                                            ========
-    public int getQuantity() {
-        return quantity;
+    /**
+     * Returns the number of tickets currently available for sale.
+     * @return the remaining ticket quantity.
+     */
+    public int getQuantity(TicketType type) {
+        return quantityByType.get(type);
+    }
+    /**
+     * Returns the current stock quantities for all ticket types as a map.
+     * @return a mutable map from ticket type to remaining stock quantity
+     */
+    public EnumMap<TicketType, Integer> getAllQuantity() {
+        return quantityByType;
     }
 
+    /**
+     * Returns the cumulative sales proceeds from ticket purchase.
+     * The value is {@code null} until the first purchase.
+    */
     public Integer getSalesProceeds() {
         return salesProceeds;
     }

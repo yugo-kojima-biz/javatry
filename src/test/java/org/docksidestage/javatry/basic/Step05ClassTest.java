@@ -22,6 +22,7 @@ import org.docksidestage.bizfw.basic.buyticket.TicketBuyResult; // 勝手にimpo
 import org.docksidestage.bizfw.basic.buyticket.TicketType; // 勝手にimportしていいものと判断しました
 import org.docksidestage.unit.PlainTestCase;
 import java.time.LocalTime;
+import java.util.EnumMap;
 
 /* メンターの方からの貴重なコメントへのリンクを残しておく場所:
 (後で追えなくなるともったいないので、一覧で参照できるようにまとめておく)
@@ -73,7 +74,7 @@ public class Step05ClassTest extends PlainTestCase {
         // ちら見から戻るのにとても使える。今の時代、より一層読むためのショートカット重要と言える。
         TicketBooth booth = new TicketBooth(); // command+クリック→定義しているところまで飛べるが、command+option+←で前の場所に戻れるのを知った。というかredo undo?
         booth.buyOneDayPassport(7400);
-        int sea = booth.getQuantity();
+        int sea = booth.getQuantity(TicketType.ONE_DAY);
         log(sea); // your answer? => 9(o)
     }
 
@@ -225,7 +226,7 @@ public class Step05ClassTest extends PlainTestCase {
         } catch (TicketShortMoneyException continued) {
             log("Failed to buy one-day passport: money=" + handedMoney, continued);
         }
-        return booth.getQuantity();
+        return booth.getQuantity(TicketType.ONE_DAY);
     }
 
 //    // backup
@@ -299,7 +300,7 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_letsFix_refactor_recycle() {
         TicketBooth booth = new TicketBooth();
         booth.buyOneDayPassport(10000);
-        log(booth.getQuantity(), booth.getSalesProceeds()); // should be same as before-fix before:(9, 7400) → after:(9,7400)
+        log(booth.getQuantity(TicketType.ONE_DAY), booth.getSalesProceeds()); // should be same as before-fix before:(9, 7400) → after:(9,7400)
     }
 
     // ===================================================================================
@@ -517,7 +518,7 @@ public class Step05ClassTest extends PlainTestCase {
         // #1on1: ここでは、JavaDocをエディター上で確認するためのコードを書くみたいな感じでOKです (2026/11/24)
         // done パッケージ org.docksidestage.bizfw.basic.buyticketのページまではjavadocで問題ない状態にしました。あとは残りのbuyticket内のコメントやります。
         //  e.g. new TicketBooth().buyOneDayPassport(11);
-        // TODO kojima クラスjavadocだけでなく、主要のpublicメソッドのjavadocもお願いします by jflute (2026/12/09)
+        // TODO done kojima クラスjavadocだけでなく、主要のpublicメソッドのjavadocもお願いします by jflute (2026/12/09)
         // e.g. doInPark(), doInParkNightOnly()
         // (NightOnlyのチケットで間違えてdoInPark()呼んじゃったら？とか)
     }
@@ -546,8 +547,20 @@ public class Step05ClassTest extends PlainTestCase {
      * OneDay/TwoDay/...ごとに在庫を分ける仕様に変えてみましょう)
      */
     public void test_class_moreFix_zonedQuantity() {
-        // TODO kojima 修行++: このエクササイズ自体が修行みたいなもの by jflute (2026/12/09)
+        // TODO done kojima 修行++: このエクササイズ自体が修行みたいなもの by jflute (2026/12/09)
         // これは他の修行が終わってから着手でOKです。
         // your confirmation code here
+        TicketBooth booth = new TicketBooth();
+        log(booth.getQuantity(TicketType.ONE_DAY));
+        log(booth.getAllQuantity());
+        booth.buyOneDayPassport(7900);
+        booth.buyOneDayPassport(7900);
+        booth.buyTwoDayPassport(20000);
+        booth.buyFourDayPassport(40000);
+        booth.buyFourDayPassport(40000);
+        booth.buyNightOnlyTwoDayPassport(25000);
+        booth.buyNightOnlyTwoDayPassport(25000);
+        booth.buyNightOnlyTwoDayPassport(25000);
+        log(booth.getAllQuantity());
     }
 }

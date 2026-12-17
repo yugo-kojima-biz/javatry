@@ -44,6 +44,7 @@ public class Step06ObjectOrientedTest extends PlainTestCase {
     // -----------------------------------------------------
     //                                        Against Object
     //                                        --------------
+
     /**
      * Fix several mistakes (except simulation) in buying one-day passport and in-park process. <br>
      * (OneDayPassportを買って InPark する処理の中で、(simulationを除いて)間違いがいくつかあるので修正しましょう)
@@ -138,7 +139,8 @@ public class Step06ObjectOrientedTest extends PlainTestCase {
         //Ticket ticket = booth.buyOneDayPassport(10000);
         booth.buyOneDayPassport(10000); // as temporary, remove if you finished step05
 //        Ticket ticket = new Ticket(7400); // also here
-        Ticket ticket = new Ticket(7400, 1, false, TicketType.ONE_DAY);
+        TicketBuyResult buyResult = booth.buyOneDayPassport(10000);
+        Ticket ticket = buyResult.getTicket();
 
         // *buyOneDayPassport() has this process:
         //if (quantity <= 0) {
@@ -184,7 +186,7 @@ public class Step06ObjectOrientedTest extends PlainTestCase {
     }
 
     private void doShowTicketBooth(TicketBooth booth) {
-        log("Ticket Booth: quantity={}, salesProceeds={}", booth.getQuantity(), booth.getSalesProceeds());
+        log("Ticket Booth: quantity={}, salesProceeds={}", booth.getQuantity(TicketType.ONE_DAY), booth.getSalesProceeds()); // 全体を扱うべき？　→ getAllQuantityを用意してしまっている → ネクストアクションをお伺いしたいです
     }
 
     private void doShowYourTicket(Ticket ticket) {

@@ -15,6 +15,10 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
+import java.time.Clock;
+import java.time.LocalTime;
+import java.util.Objects;
+
 // #1on1: 時間が空いても、続きの作業をスムーズにできるようにするのもトレーニング (2026/10/19)
 // done kojima javadoc, author追加お願いします by jflute (2026/11/24)
 // #1on1: 一応、日本語だけでもOKっちゃOKです (2026/12/09)
@@ -36,7 +40,8 @@ public class Ticket {
     private final int displayPrice; // written on ticket, park guest can watch this
     private boolean alreadyIn; // true means this ticket is unavailable
     private int availableCount; // 追加
-    private final boolean nightOnly; // 追加
+//    private final boolean nightOnly; // 追加
+    private final Clock clock; //すごく「信用できる」おき時計みたいなもの？
 
     // ===================================================================================
     //                                                                         Constructor
@@ -91,14 +96,34 @@ public class Ticket {
 //    }
     private final TicketType type;
 
-    public Ticket(int displayPrice, int availableCount, boolean nightOnly, TicketType type) {
-        if (availableCount <= 0) {
-            throw new IllegalArgumentException("availableCount must be greater than zero: " + availableCount);
-        }
-        this.displayPrice = displayPrice;
-        this.availableCount = availableCount;
-        this.nightOnly = nightOnly;
+    /**
+     * Create a park ticket with the specified property.
+     *
+     * @param displayPrice The price of ticket to purchase.
+     * @param type the type of ticket to issue.
+     */
+//    public Ticket(int displayPrice, int availableCount, boolean nightOnly, TicketType type) {
+//        if (availableCount <= 0) {
+//            throw new IllegalArgumentException("availableCount must be greater than zero: " + availableCount);
+//        }
+//        this.displayPrice = displayPrice;
+//        this.availableCount = availableCount;
+//        this.nightOnly = nightOnly;
+//        this.type = type;
+//    }
+    public Ticket(int displayPrice, TicketType type) {
+        this(displayPrice,type, Clock.systemDefaultZone());
+    }
+
+    Ticket(int displayPrice, TicketType type, Clock clock) {
+        if (type == null)
+            throw new NullPointerException("type");
         this.type = type;
+        if (clock == null)
+            throw new NullPointerException("clock");
+        this.clock = clock;
+        this.availableCount = type.getAvailableCount();
+        this.displayPrice = displayPrice;
     }
 
 
@@ -115,7 +140,7 @@ public class Ticket {
 //        availableCount --;
 //    }
 //
-//    // TODO kojima 修行++: isNightを引数で受け取らず、現在夜かどうかはメソッド内で解決しましょう by jflute (2026/11/05)
+//    // TODO done kojima 修行++: isNightを引数で受け取らず、現在夜かどうかはメソッド内で解決しましょう by jflute (2026/11/05)
 //    // isNightはisNightNowというニュアンス、現在夜かどうか？という判定。
 //    // これは、呼び出し側がつど指定する必要性が本来ないはず。
 //    // 現在夜かどうか？は使う人によって変わるものじゃない。
@@ -150,25 +175,54 @@ public class Ticket {
     // (改良版、メソッドで再利用されていて非常にわかりすいコードになってるし)
     // ===================以下もっと改良==========================
 
+    /**
+     * Uses this ticket for one-times park visit and consume one-times park visit.
+     * This method doesn't check whether the ticket has night-only restriction.
+     * Use {@link #doInParkNightOnly(boolean)} for night-only ticket.
+     *
+     * @throws IllegalStateException if no available count number for visits remain.
+     */
     public void doInPark() {
         checkEnableEnter();
         consumeOnVisit();
     }
 
+    /**
+     * Checks night-only restriction and consume one permitted visit.
+     *
+     * @param isNight {@code true} if it is currently nighttime.
+     * @throws IllegalStateException if no available count number for visits remain or if a night-only ticket used during in the day.
+    */
     public void doInParkNightOnly(boolean isNight) {
         checkEnableEnter();
-        if (nightOnly && !isNight) {
+//        if (type.isNightOnly() && !isNight) {
+        if (type.isNightOnly() && !isNightTime()) {
             throw new IllegalStateException("This ticket can only be used at night");
         }
         consumeOnVisit();
     }
 
+    private boolean isNightTime() {
+        LocalTime now = LocalTime.now(clock);
+        return !(now.isAfter(LocalTime.of(4,0))
+                &&
+                now.isBefore(LocalTime.of(18,0)));
+    }
+
+    /**
+     * Checks whether this ticket can be used for another park visit.
+     *
+     * @throws IllegalStateException if this ticket has been used up.
+     */
     private void checkEnableEnter() {
         if (alreadyIn || availableCount <= 0) {
             throw new IllegalStateException("Already in park by this ticket: price= " + displayPrice);
         }
     }
 
+    /**
+     * Consumes one permitted visit and sets this ticket as used up when no available count for visits remain.
+     */
     private void consumeOnVisit() {
         availableCount --;
         if (availableCount == 0) {
@@ -179,9 +233,19 @@ public class Ticket {
     // ===================================================================================
     //                                                                            Accessor
     //                                                                            ========
+    /**
+     * Returns the price displayed on the ticket.
+     *
+     * @return the displayed price
+     */
     public int getDisplayPrice() {
         return displayPrice;
     }
+    /**
+     * Returns the type of this ticket.
+     *
+     * @return the ticket type
+     */
     public TicketType getTicketType() {
         return type;
     }
@@ -190,6 +254,11 @@ public class Ticket {
     // $決めちゃえばいいかなと、動き変だなと思ったらそのとき考えればいいかなと
     // $いやコメント読んでた (コメント見て思い出した)
     // OneDayのみ時代とTwoDayで複数日数対応した時代で、概念を細かく分けないといけなくなる話。
+    /**
+     * Returns whether this ticket has no permitted visits remaining.
+     *
+     * @return {@code true} if all permitted visits have been used.
+     */
     public boolean isAlreadyIn() {
         return alreadyIn;
     }
