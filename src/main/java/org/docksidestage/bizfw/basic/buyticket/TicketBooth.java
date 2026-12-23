@@ -32,6 +32,7 @@ public class TicketBooth {
     //                                                                          Definition
     //                                                                          ==========
     private static final int MAX_QUANTITY = 10;
+// 以前の実装のおもいで:
 //    private static final int ONE_DAY_PRICE = 7400; // when 2019/06/15
 //    private static final int TWO_DAY_PRICE = 13200;
 //    private static final int FOUR_DAY_PRICE = 22400;
@@ -39,11 +40,18 @@ public class TicketBooth {
     // ===================================================================================
     //                                                                           Attribute
     //                                                                           =========
-//    private int quantity = MAX_QUANTITY;
     private Integer salesProceeds; // null allowed: until first purchase
     private final TicketPrices ticketPrices = new TicketPrices();
+
+    // TODO kojima 変数名、複数の在庫を表現しているもの感が欲しい by jflute (2026/12/23)
+    // e.g. quantitiesByType, quantityByTypeMap, quantityMap
     private final EnumMap<TicketType,Integer> quantityByType = new EnumMap<>(TicketType.class); // TicketTypeを"key"に空の在庫表？を作成する **"TicketType.class"** → クラスリテラル！！！
+
+    // TODO kojima clockさんがunusedになっている by jflute (2026/12/23)
     private final Clock clock;
+
+// 以前の実装のおもいで:
+//    private int quantity = MAX_QUANTITY;
 //    private Integer change;
 
     // ===================================================================================
@@ -270,11 +278,14 @@ public class TicketBooth {
      * @throws TicketShortMoneyException When the specified money is short for purchase.
      */
     public TicketBuyResult buyOneDayPassport(int handedMoney) {
-        // TODO done kojima 修行++: OneDay関連のデータの登場回数をもうちょい減らしたい by jflute (2026/12/09)
+        // done kojima 修行++: OneDay関連のデータの登場回数をもうちょい減らしたい by jflute (2026/12/09)
         // 今: ONE_DAY_PRICE, 1, false(nightOnly), TicketType.ONE_DAY の4つ
         // これを1個か2個くらいにしたいところ。(やろうと思えば1個できる)
         // 要はコピーして新しいチケット種別を作るときに修正箇所を減らしたい。
         // (「PRICEの追加」と「TicketTypeの追加」と関連修正箇所も二つあるけど一つにしたい)
+        // #1on1: しっかり抽象化されているのでとてもGood (2026/12/23)
+        // TicketTypeという概念にデータを持たせたことでまとまったデータになった。
+        // チケット種別という概念を見出したというところが重要。
         return doBuyPassport(handedMoney, TicketType.ONE_DAY); // doの文脈...内部処理だからという記憶...
     }
 //    /** Almost same as the previous method. (前のメソッドの構成と同じ) */
@@ -303,7 +314,7 @@ public class TicketBooth {
     public TicketBuyResult buyFourDayPassport(int handedMoney) {
         return doBuyPassport(handedMoney, TicketType.FOUR_DAY); // doの文脈...内部処理だからという記憶...
     }
-    // TODO done kojima javadoc, four-dayになっちゃってる by jflute (2026/12/09)
+    // done kojima javadoc, four-dayになっちゃってる by jflute (2026/12/09)
     /**
      * Buy two-day passport that can only be used at night, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
@@ -314,7 +325,7 @@ public class TicketBooth {
     public TicketBuyResult buyNightOnlyTwoDayPassport(int handedMoney) {
         return doBuyPassport(handedMoney,TicketType.NIGHT_ONLY_TWO_DAY); // doの文脈...内部処理だからという記憶...
     }
-    // TODO done kojima javadoc, ここもちょっと変、引数も合ってない by jflute (2026/12/09)
+    // done kojima javadoc, ここもちょっと変、引数も合ってない by jflute (2026/12/09)
     /**
      * Buy two-day passport that can only be used at night, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
@@ -464,6 +475,15 @@ public class TicketBooth {
     // ===================================================================================
     //                                                                            Accessor
     //                                                                            ========
+    // #1on1: いいね、個別のquantityとallも取れるようになっている (2026/12/23)
+    // 呼び出し側がallのニュアンスで取るところもあるかもしれないので。
+    // あっでも、Mapごと渡しているのか。。。
+    // Mapごと渡すと汎用性が高いので、それはそれで呼び出し側も便利かもしれない。
+    // ただ、mutable な map なので、TicketBooth以外の人が、mapを更新できてしまう。
+    // なので、せめて読み取り専用のクラスとして渡したいところ。
+    // e.g. return Collections.unmodifiableMap(quantityByType);
+
+    // TODO kojima javadoc, @param が抜けている by jflute (2026/12/23)
     /**
      * Returns the number of tickets currently available for sale.
      * @return the remaining ticket quantity.
@@ -478,7 +498,9 @@ public class TicketBooth {
     public EnumMap<TicketType, Integer> getAllQuantity() {
         return quantityByType;
     }
-
+    
+    // TODO kojima javadoc, @returnをお願いします by jflute (2026/12/23)
+    // (というか、既存の文章を @return に置き換えるだけでも良い)
     /**
      * Returns the cumulative sales proceeds from ticket purchase.
      * The value is {@code null} until the first purchase.

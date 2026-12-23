@@ -187,6 +187,9 @@ public class Step06ObjectOrientedTest extends PlainTestCase {
 
     private void doShowTicketBooth(TicketBooth booth) {
         log("Ticket Booth: quantity={}, salesProceeds={}", booth.getQuantity(TicketType.ONE_DAY), booth.getSalesProceeds()); // 全体を扱うべき？　→ getAllQuantityを用意してしまっている → ネクストアクションをお伺いしたいです
+        // #1on1: ↑javatry的には、ここのquantityがoneDayのみなのか合計なのかは情報がないので... (2026/12/23)
+        // 決めのoneDayでOKです。
+        // (ちなみに、最新のjavatryだと、totalQuantityになっている)
     }
 
     private void doShowYourTicket(Ticket ticket) {

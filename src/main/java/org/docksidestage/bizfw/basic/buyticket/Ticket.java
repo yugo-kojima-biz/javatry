@@ -40,8 +40,15 @@ public class Ticket {
     private final int displayPrice; // written on ticket, park guest can watch this
     private boolean alreadyIn; // true means this ticket is unavailable
     private int availableCount; // 追加
-//    private final boolean nightOnly; // 追加
     private final Clock clock; //すごく「信用できる」おき時計みたいなもの？
+    // #1on1: ↑おもしろい！ (2026/12/23)
+
+// 以前の実装のおもいで:
+//    private final boolean nightOnly; // 追加
+    
+    // #1on1: alreadyInの互換性Good。コメントしっかり読んでニュアンスを正しく解釈できてる。 (2026/12/23)
+    // 一方で、availableCount == 0 で代用できるので、alreadyIn自体は削除しちゃってもOKなものではある。
+    // (isAlreadyIn() の中身を availableCount == 0 にするとか)
 
     // ===================================================================================
     //                                                                         Constructor
@@ -94,6 +101,7 @@ public class Ticket {
 //    public enum TicketType {
 //       ONE_DAY, TWO_DAY, FOUR_DAY, NIGHT_ONLY_TWO_DAY
 //    }
+    // TODO kojima TicketTypeのtype変数だけインスタンス変数定義群から離れているので統合しましょう by jflute (2026/12/23)
     private final TicketType type;
 
     /**
@@ -140,7 +148,7 @@ public class Ticket {
 //        availableCount --;
 //    }
 //
-//    // TODO done kojima 修行++: isNightを引数で受け取らず、現在夜かどうかはメソッド内で解決しましょう by jflute (2026/11/05)
+//    // done kojima 修行++: isNightを引数で受け取らず、現在夜かどうかはメソッド内で解決しましょう by jflute (2026/11/05)
 //    // isNightはisNightNowというニュアンス、現在夜かどうか？という判定。
 //    // これは、呼び出し側がつど指定する必要性が本来ないはず。
 //    // 現在夜かどうか？は使う人によって変わるものじゃない。
@@ -175,6 +183,10 @@ public class Ticket {
     // (改良版、メソッドで再利用されていて非常にわかりすいコードになってるし)
     // ===================以下もっと改良==========================
 
+    // #1on1: $Uses形式で始めるのは？ (2026/12/23)
+    // 慣習として色々な書き方があるので何が正解とか何が悪いとかがあるわけじゃない。
+    // 自分の中で統一感があればOK。
+    // night-onlyのときの案内が書かれているのとてもGood。
     /**
      * Uses this ticket for one-times park visit and consume one-times park visit.
      * This method doesn't check whether the ticket has night-only restriction.
@@ -187,12 +199,19 @@ public class Ticket {
         consumeOnVisit();
     }
 
+    // TODO kojima 上が Uses this ticket 始まりだけど、こっちは Checks 始まりなので... by jflute (2026/12/23)
+    // 一瞬、全然違うことするのかな？と思ってしまう。
+    // 何かしら、doInPark()に追加しての文章であること、もしくは、最初の概要は同じにするなど工夫は欲しい。
+    // #1on1: throwsの例外内訳、orも悪くないけど2行のthrowsでもOKかも。 (2026/12/23)
+    // もっとしっかり区別したいのであれば、そもそも例外クラスを作って区別することにはなる。
+    // (実務だと、このケースは業務例外なので、独自の例外クラスでやりたいかも)
+    // TODO kojima もう isNight 使ってない by jflute (2026/12/23)
     /**
      * Checks night-only restriction and consume one permitted visit.
      *
      * @param isNight {@code true} if it is currently nighttime.
      * @throws IllegalStateException if no available count number for visits remain or if a night-only ticket used during in the day.
-    */
+     */
     public void doInParkNightOnly(boolean isNight) {
         checkEnableEnter();
 //        if (type.isNightOnly() && !isNight) {
@@ -203,7 +222,14 @@ public class Ticket {
     }
 
     private boolean isNightTime() {
+        // TODO kojima 修行++: night系のチケット種別が増えた時... by jflute (2026/12/23)
+        // nightの時間帯がそれぞれ違うってなっても対応できるように。
+        // (「18時」の定義が、night系のチケット種別ごとに違うことを想定)
+        // (17時始まりのnightチケット、18時始まりのnightチケットがあってもいいように)
         LocalTime now = LocalTime.now(clock);
+
+        // TODO kojima ちょこっと書き方を工夫したいところ...改行の入れ方だけでも。 by jflute (2026/12/23)
+        // もしくは、内部判定だけで変数にしたりメソッドにしたり...何かしら直感性が欲しいところ。
         return !(now.isAfter(LocalTime.of(4,0))
                 &&
                 now.isBefore(LocalTime.of(18,0)));
@@ -233,6 +259,15 @@ public class Ticket {
     // ===================================================================================
     //                                                                            Accessor
     //                                                                            ========
+    // #1on1: getterのjavadocジレンマ、概要欄と@returnはほぼ同じになる (2026/12/23)
+    // jfluteは、getterは書くことが同じになるなら、@returnのみ書くとかよくやる。
+    // 概要欄は必須ではないという感覚。@paramとか@returnの方が重要度高いという感覚。
+    // e.g.
+    //  /**
+    //   * @return the price displayed on the ticket.
+    //   */
+    // 冗長してるところがあると、人間読まなくなっちゃうので、ノイズを減らすために。
+    // まあここは、そういう考え方もあるよくらいなところで。
     /**
      * Returns the price displayed on the ticket.
      *

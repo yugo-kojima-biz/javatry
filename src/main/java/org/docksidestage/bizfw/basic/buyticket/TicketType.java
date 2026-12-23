@@ -16,6 +16,8 @@
 
 package org.docksidestage.bizfw.basic.buyticket;
 
+import java.util.EnumMap;
+
 // done jflute 次回1on1にて、enum自体の仕組みのお話をする予定 (2026/11/24)
 // #1on1: enumって何を識別子にしているのか？どういう仕組なのか？ (2026/12/09)
 
@@ -78,6 +80,27 @@ if (ticket.getTicketType() == TradTicketType.ONE_DAY) {
 // 別々に管理したいというモチベがあれば分かれているのはいいのかもしれない
 // 値段は変わる水物だと思えばTicketTypeの名前そのものの意味合い(NIGHT_ONLY_TWO_DAY → 2日、夜限定、値段はわからない)から外れる値段を分けるのもまあ一理ある？
 // 在庫然りプロパティが増えていくとしたらいいのかもしれないという結論で一旦落ち着きました
+
+// #1on1: ↑確かに。よく考えられています (2026/12/23)
+// 変更の可能性が全然違うので、そういう業務的なニュアンスに着目したのは素晴らしい。
+
+// #1on1: ちょとpriceのジレンマの思考トレーニング (2026/12/23)
+// priceは別クラスで定義するという考え方を尊重するとして、
+// どうにかするやり方を探ってみる。思いついたやり方たち↓
+//
+// e.g. TicketTypeで別クラスの定数を利用して紐づけるやり方
+//      (この場合、TicketTypeがpriceという存在を意識することになる)
+//  ONE_DAY(1, TicketPrices.ONE_DAY_PRICE,false),
+//
+// e.g. Prices側でmapで紐づけるやり方 (switch caseをmapにしただけとも言える)
+//      (この場合、TicketTypeはpriceという存在を意識せず、pricesで独立完結することになる)
+/*
+private static final EnumMap<TicketType,Integer> priceByTypeMap = new EnumMap<>(TicketType.class); // TicketTypeを"key"に空の在庫表？を作成する **"TicketType.class"** → クラスリテラル！！！
+static {
+    priceByTypeMap.put(TicketType.ONE_DAY, 7400);
+    priceByTypeMap.put(TicketType.TWO_DAY, 13200);
+}
+*/
 
 /**
  * Represents the types of park tickets available for purchase. <br>

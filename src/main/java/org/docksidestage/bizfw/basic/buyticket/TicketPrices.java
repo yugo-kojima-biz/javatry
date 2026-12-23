@@ -22,6 +22,7 @@ package org.docksidestage.bizfw.basic.buyticket;
  * @author yugo-kojima-biz
  */
 public final class TicketPrices {
+    
     /**
      * Returns the price for a specified ticket type.
      *

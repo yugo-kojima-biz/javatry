@@ -139,7 +139,7 @@ public class Step02IfForTest extends PlainTestCase {
         // ぜひ step5 で感覚鍛えていきましょう。(クラス間のコラボレーションたっぷりやる) 
         //
         // 仮説思考みたいな考え方のコードの読み方。
-        // TODO kojima [読み物課題] My Favorite Book: 仮説思考  by jflute (2026/08/17)
+        // done kojima [読み物課題] My Favorite Book: 仮説思考  by jflute (2026/08/17)
         // → 読む時間を作らなければ...
         // → 1st step...: 購入しました(来週に届くはず)
         // → 2nd step...: 届きました(10/12)

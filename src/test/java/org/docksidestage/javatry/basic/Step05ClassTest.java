@@ -463,6 +463,9 @@ public class Step05ClassTest extends PlainTestCase {
         log(NightOnlyTwoDayPassport.isAlreadyIn());
         NightOnlyTwoDayPassport.doInParkNightOnly(isNightNow()); // isNight = ...今は？
         log(NightOnlyTwoDayPassport.isAlreadyIn());
+        
+        // TODO kojima 修行++: UnitTestの実行時間に依存せずに、昼の処理も夜の処理もテストできるようにしましょう。 by jflute (2026/12/23)
+        // すでに、clockの仕組みがある程度作られているので、それをうまく使ってできるはず。
     }
 
     // 確認用
@@ -518,7 +521,7 @@ public class Step05ClassTest extends PlainTestCase {
         // #1on1: ここでは、JavaDocをエディター上で確認するためのコードを書くみたいな感じでOKです (2026/11/24)
         // done パッケージ org.docksidestage.bizfw.basic.buyticketのページまではjavadocで問題ない状態にしました。あとは残りのbuyticket内のコメントやります。
         //  e.g. new TicketBooth().buyOneDayPassport(11);
-        // TODO done kojima クラスjavadocだけでなく、主要のpublicメソッドのjavadocもお願いします by jflute (2026/12/09)
+        // done kojima クラスjavadocだけでなく、主要のpublicメソッドのjavadocもお願いします by jflute (2026/12/09)
         // e.g. doInPark(), doInParkNightOnly()
         // (NightOnlyのチケットで間違えてdoInPark()呼んじゃったら？とか)
     }
@@ -547,7 +550,7 @@ public class Step05ClassTest extends PlainTestCase {
      * OneDay/TwoDay/...ごとに在庫を分ける仕様に変えてみましょう)
      */
     public void test_class_moreFix_zonedQuantity() {
-        // TODO done kojima 修行++: このエクササイズ自体が修行みたいなもの by jflute (2026/12/09)
+        // done kojima 修行++: このエクササイズ自体が修行みたいなもの by jflute (2026/12/09)
         // これは他の修行が終わってから着手でOKです。
         // your confirmation code here
         TicketBooth booth = new TicketBooth();
